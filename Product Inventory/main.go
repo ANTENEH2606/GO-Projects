@@ -47,6 +47,16 @@ func updateStock(id string, quantity int) (*Product, error) {
 	return nil, fmt.Errorf("product with ID %s not found", id)
 }
 
+func updatePrice(id string, price float64) (*Product, error) {
+    for i, p := range products {
+        if p.ID == id {
+            products[i].Price = price
+            return &products[i], nil
+        }
+    }
+    return nil, fmt.Errorf("product with ID %s not found", id)
+}
+
 func discontinueProduct(id string) error {
 	index := -1
 	for i, p := range products {
@@ -159,12 +169,32 @@ func main() {
 				continue
 			}
 
-			updated, err := updateStock(id, quantity)
+			updatedProduct, err := updateStock(id, quantity)
 			if err != nil {
 				fmt.Println(err)
 				continue
 			}
-			fmt.Println("Updated product:", *updated)
+			
+			priceStr, err := readLine(scanner, "Enter new price or leave empty to keep current: ")
+            if err != nil {
+                fmt.Println("Error reading price.")
+                continue
+            }
+            if priceStr != "" {
+                price, err := strconv.ParseFloat(priceStr, 64)
+                if err != nil || price < 0 {
+                    fmt.Println("Invalid price entered, skipping price update.")
+                } else {
+                    updatedProduct, err = updatePrice(id, price)
+                    if err != nil {
+                        fmt.Println(err)
+                        continue
+                    }
+                }
+            }
+
+            fmt.Println("Updated product:", *updatedProduct)
+        
 
 		case "3":
 			id, err := readLine(scanner, "Enter product ID to discontinue: ")
